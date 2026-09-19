@@ -12,6 +12,10 @@ final class HoverButton: NSButton {
     private static let hoverAlpha: CGFloat = 0.08
     private static let pressedAlpha: CGFloat = 0.16
 
+    /// NSButton pads its alignment rect per symbol baseline, which makes the real frame (and the hover fill)
+    /// vary in height between glyphs. Zero it so the layout constraint is the actual frame.
+    override var alignmentRectInsets: NSEdgeInsets { NSEdgeInsets() }
+
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         if let trackingArea { removeTrackingArea(trackingArea) }
