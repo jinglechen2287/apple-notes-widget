@@ -63,7 +63,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         login.target = self
         login.isEnabled = LaunchAtLogin.isAvailable
         login.state = LaunchAtLogin.isAvailable && LaunchAtLogin.isEnabled ? .on : .off
-        if !LaunchAtLogin.isAvailable { login.toolTip = "Available when running from NotesWidget.app (make app)." }
+        if !LaunchAtLogin.isAvailable { login.toolTip = "Quit Notes Widget, then launch the app bundle with make run." }
         menu.addItem(login)
 
         let hide = NSMenuItem(title: "Hide Menu Bar Icon…", action: #selector(confirmHide), keyEquivalent: "")
