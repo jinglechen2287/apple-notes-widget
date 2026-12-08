@@ -28,9 +28,12 @@ CODESIGN_IDENTITY="<certificate fingerprint>" make app
 
 ## Menu-bar item
 
+Open Notes Widget from Spotlight or Finder to show Settings. You can enable the format bar, manage Launch at Login, show or hide the menu bar icon, or quit the app.
+
 - **Enabled** — pause/resume the bar without quitting
 - **Launch at Login** — available when running from the app bundle
-- **Hide Menu Bar Icon…** keeps the bar running. To restore the icon, reopen the installed app from Launchpad or Spotlight, or run `open "/Applications/Notes Widget.app"`. If you used `make run`, use `open "build/Notes Widget.app"`.
+- **Hide Menu Bar Icon…** keeps the bar running. To restore the icon, open Notes Widget and turn on **Show Menu Bar Icon** in Settings.
+- **Settings…** opens the Settings window.
 - **Quit**
 
 ## Shortcuts sent to Notes

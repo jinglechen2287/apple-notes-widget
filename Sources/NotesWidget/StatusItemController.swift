@@ -1,17 +1,15 @@
 import AppKit
 import NotesWidgetCore
 
-/// Menu-bar item. Can be hidden; re-opening the app brings it back.
 final class StatusItemController: NSObject, NSMenuDelegate {
     private let preferences: Preferences
+    private let onAction: (SettingsAction) -> Void
     private var statusItem: NSStatusItem?
-    var onEnabledChanged: (() -> Void)?
 
-    init(preferences: Preferences) {
+    init(preferences: Preferences, onAction: @escaping (SettingsAction) -> Void) {
         self.preferences = preferences
+        self.onAction = onAction
     }
-
-    var isShown: Bool { statusItem != nil }
 
     func show() {
         guard statusItem == nil else { return }
@@ -22,7 +20,6 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         item.menu = menu
         statusItem = item
         updateIcon()
-        preferences.hidesMenuBarIcon = false
     }
 
     /// Uses a warning glyph until Accessibility access is granted, since the bar cannot work without it.
@@ -37,7 +34,6 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         guard let item = statusItem else { return }
         NSStatusBar.system.removeStatusItem(item)
         statusItem = nil
-        preferences.hidesMenuBarIcon = true
     }
 
     // MARK: - NSMenuDelegate
@@ -70,6 +66,10 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         hide.target = self
         menu.addItem(hide)
 
+        let settings = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
+        settings.target = self
+        menu.addItem(settings)
+
         menu.addItem(.separator())
         let quit = NSMenuItem(title: "Quit Notes Widget", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(quit)
@@ -78,8 +78,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     // MARK: - Actions
 
     @objc private func toggleEnabled() {
-        preferences.isEnabled.toggle()
-        onEnabledChanged?()
+        onAction(.setEnabled(!preferences.isEnabled))
     }
 
     @objc private func openAccessibility() {
@@ -87,18 +86,22 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     }
 
     @objc private func toggleLaunchAtLogin() {
-        LaunchAtLogin.isEnabled.toggle()
+        onAction(.setLaunchAtLogin(!LaunchAtLogin.isEnabled))
+    }
+
+    @objc private func openSettings() {
+        onAction(.showSettings)
     }
 
     @objc private func confirmHide() {
         let alert = NSAlert()
         alert.messageText = "Hide the menu bar icon?"
-        alert.informativeText = "The floating format bar keeps working. To show the icon again, open Notes Widget again (from Finder, Spotlight, or the terminal)."
+        alert.informativeText = "The floating format bar keeps working. Open Notes Widget from Spotlight or Finder to access Settings and show the icon again."
         alert.addButton(withTitle: "Hide")
         alert.addButton(withTitle: "Cancel")
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
         if alert.runModal() == .alertFirstButtonReturn {
-            hide()
+            onAction(.setMenuBarIconVisible(false))
         }
     }
 }

@@ -20,5 +20,6 @@ let package = Package(
             ]
         ),
         .testTarget(name: "NotesWidgetCoreTests", dependencies: ["NotesWidgetCore"]),
+        .testTarget(name: "NotesWidgetTests", dependencies: ["NotesWidget"]),
     ]
 )
